@@ -204,7 +204,7 @@ Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para ma
 
 ## 🔗 Links
 
-- [Repositório no GitHub](https://github.com/MuriloROL/Desafio-AutoU)
+- [Repositório no GitHub](https://github.com/MuriloROL/ClassificadorDeEmails)
 - [Documentação do Hugging Face Transformers](https://huggingface.co/docs/transformers/)
 - [Documentação do Flask](https://flask.palletsprojects.com/)
 
