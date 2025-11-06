@@ -1,52 +1,90 @@
-# 📧 AutoU - Classificador Inteligente de Emails
+# 📧 Classificador de Emails com IA
 
 [![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
 [![Framework](https://img.shields.io/badge/Framework-Flask-green.svg)](https://flask.palletsprojects.com/)
 [![ML](https://img.shields.io/badge/ML-Transformers-orange.svg)](https://huggingface.co/transformers/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Este app é uma aplicação web que utiliza inteligência artificial para classificar automaticamente o conteúdo de emails em categorias personalizáveis, utilizando técnicas avançadas de processamento de linguagem natural (NLP) através da biblioteca Transformers da Hugging Face.
+Uma aplicação web desenvolvida em Python que utiliza **Processamento de Linguagem Natural (NLP)** e modelos de **Machine Learning** para classificar automaticamente emails em categorias personalizáveis, além de gerar respostas contextuais inteligentes.
 
-## 🎯 Visão Geral
+## 🎯 Sobre o Projeto
 
-O app foi desenvolvido para ajudar usuários e empresas a organizarem automaticamente seus emails em categorias lógicas, melhorando a produtividade e a gestão de caixa de entrada. A aplicação utiliza um modelo de classificação zero-shot, o que significa que não requer treinamento prévio e pode classificar textos em categorias personalizadas em tempo real.
+Este projeto foi desenvolvido como uma solução prática para organização e gestão de emails utilizando técnicas modernas de **Inteligência Artificial**. A aplicação demonstra a integração de modelos de linguagem pré-treinados (da Hugging Face) com uma interface web moderna e responsiva.
 
-## ✨ Funcionalidades Principais
+### Objetivos do Projeto
 
-- **Classificação Inteligente**: Identifica automaticamente a categoria mais adequada para cada email
-- **Análise de Produtividade**: Classifica emails como produtivos ou improdutivos
-- **Suporte a Múltiplos Formatos**:
-  - Texto direto
-  - Arquivos TXT
-  - Arquivos PDF (com extração de texto)
-- **Interface Moderna e Responsiva**:
-  - Design limpo e intuitivo
-  - Tema claro/escuro
-  - Totalmente responsivo para dispositivos móveis
-- **Resultados Detalhados**:
-  - Categoria principal
-  - Nível de confiança
-  - Ranking completo de categorias
-  - Resposta sugerida personalizável
+- Demonstrar conhecimento em **NLP** e modelos de classificação zero-shot
+- Criar uma interface web intuitiva e responsiva
+- Implementar funcionalidades de processamento de documentos (PDF e TXT)
+- Desenvolver um sistema de geração automática de respostas baseado em templates contextuais
 
-## 🚀 Como Executar Localmente
+## 🚀 Tecnologias Utilizadas
+
+### Backend
+- **Python 3.8+**: Linguagem principal
+- **Flask**: Framework web para criação da API e rotas
+- **Transformers (Hugging Face)**: Biblioteca para modelos de NLP
+- **PyTorch**: Framework de deep learning
+- **NLTK**: Processamento de linguagem natural
+- **pypdf**: Extração de texto de arquivos PDF
+
+### Frontend
+- **HTML5/CSS3**: Estrutura e estilização
+- **Tailwind CSS**: Framework CSS utilitário
+- **JavaScript (Vanilla)**: Interatividade e manipulação do DOM
+
+### Modelos de IA
+- **joeddav/xlm-roberta-large-xnli**: Modelo multilíngue para classificação zero-shot (otimizado para português brasileiro)
+
+## ✨ Funcionalidades
+
+### Classificação Inteligente
+- Classificação automática de emails em categorias predefinidas
+- Sistema de classificação zero-shot (não requer treinamento prévio)
+- Ranking de confiança para todas as categorias
+- Análise de produtividade (Produtivo/Improdutivo)
+
+### Processamento de Documentos
+- Suporte a entrada de texto direto
+- Upload e processamento de arquivos **TXT**
+- Upload e extração de texto de arquivos **PDF**
+- Validação de tamanho de arquivos
+
+### Interface do Usuário
+- Design moderno e limpo
+- **Tema claro/escuro** com persistência de preferência
+- Totalmente **responsivo** para dispositivos móveis
+- Feedback visual durante processamento
+- Geração automática de respostas contextuais
+
+### Categorias Suportadas
+- Fatura
+- Comprovante
+- Cobrança
+- Oferta
+- Spam
+- Suporte
+- Relatório
+- Alerta de Segurança
+- Demissão
+
+## 🛠️ Como Executar
 
 ### Pré-requisitos
 
 - Python 3.8 ou superior
 - pip (gerenciador de pacotes do Python)
-- Git (opcional, apenas para clonar o repositório)
-- Conexão com a internet (para baixar os modelos na primeira execução)
+- Conexão com a internet (para download do modelo na primeira execução)
 
-### Instalação Passo a Passo
+### Instalação
 
-1. **Clone o repositório** (opcional):
+1. **Clone o repositório**:
    ```bash
-   git clone https://github.com/seu-usuario/autou-classificador.git
-   cd autou-classificador
+   git clone https://github.com/MuriloROL/Desafio-AutoU.git
+   cd Desafio-AutoU
    ```
 
-2. **Crie e ative um ambiente virtual** (recomendado):
+2. **Crie e ative um ambiente virtual**:
    ```bash
    # Linux/MacOS
    python -m venv .venv
@@ -62,122 +100,114 @@ O app foi desenvolvido para ajudar usuários e empresas a organizarem automatica
    pip install -r requirements.txt
    ```
    
-   > 💡 **Nota**: A primeira instalação pode demorar alguns minutos devido ao download dos pacotes de machine learning.
+   > ⏱️ **Nota**: A primeira instalação pode demorar alguns minutos devido ao download do PyTorch e outras bibliotecas de ML.
 
-4. **Configure as variáveis de ambiente** (opcional):
-   ```bash
-   # Categorias personalizadas (separadas por vírgula)
-   export CATEGORIES="fatura, cobrança, nota fiscal, reunião, spam"
-   
-   # Porta do servidor (opcional, padrão: 5000)
-   export PORT=8080
-   ```
-
-5. **Inicie o servidor**:
+4. **Inicie o servidor**:
    ```bash
    python app.py
    ```
 
-6. **Acesse a aplicação**:
-   Abra seu navegador e acesse:
+5. **Acesse a aplicação**:
    ```
    http://localhost:5000
    ```
-   
-   > 🔄 Se a porta 5000 estiver em uso, a aplicação tentará usar a porta 8080 automaticamente.
 
-## 🛠️ Como Usar
+### Configurações Opcionais
 
-1. **Página Inicial**:
-   - Cole o texto do email na caixa de texto
-   - OU faça upload de um arquivo (TXT ou PDF)
-   - Clique em "Classificar"
-
-2. **Página de Resultados**:
-   - Visualize a categoria principal
-   - Confira o nível de confiança da classificação
-   - Veja o ranking completo de categorias
-   - Copie a resposta sugerida com um clique
-   - Alternar entre temas claro/escuro
-
-3. **Personalização**:
-   - As categorias podem ser personalizadas através da variável de ambiente `CATEGORIES`
-   - O modelo de classificação pode ser alterado no código-fonte (consulte a documentação do Hugging Face)
-
-## 📊 Categorias Padrão
-
-O app vem pré-configurado com as seguintes categorias:
-
-- `Fatura`: Faturas e contas a pagar
-- `Comprovante`: Comprovantes de pagamento
-- `Cobrança`: Mensagens de cobrança
-- `Oferta`: Promoções e ofertas
-- `Spam`: Mensagens não solicitadas
-- `Suporte`: Solicitações de suporte técnico
-- `Relatório`: Relatórios e atualizações
-- `Alerta de Segurança`: Alertas de segurança e acesso
-- `Demissão`: Questões de demissão
-
-
-## 🔧 Personalização
-
-### Alterando as Categorias
-
-Para usar suas próprias categorias, defina a variável de ambiente `CATEGORIES` antes de iniciar o aplicativo:
-
+#### Personalizar Categorias
 ```bash
-export CATEGORIES="fatura, cobrança, nota fiscal, reunião, spam, orçamento, contrato"
+export CATEGORIES="fatura, cobrança, nota fiscal, reunião, spam, orçamento"
 python app.py
 ```
 
-### Usando um Modelo Diferente
-
-Por padrão, o AutoU usa o modelo `facebook/bart-large-mnli`. Para usar um modelo diferente:
-
-1. Altere a linha no arquivo `app.py`:
-   ```python
-   classifier = pipeline("zero-shot-classification", model="facebook/bart-large-mnli")
-   ```
-   
-2. Consulte a [documentação do Hugging Face](https://huggingface.co/models?pipeline_tag=zero-shot-classification) para outros modelos disponíveis.
+#### Alterar Porta do Servidor
+```bash
+export PORT=8080
+python app.py
+```
 
 ## 📦 Estrutura do Projeto
 
 ```
-.
-├── app.py                 # Aplicação principal (Flask)
+Desafio-AutoU/
+├── app.py                 # Aplicação Flask principal
 ├── requirements.txt       # Dependências do projeto
-├── static/               # Arquivos estáticos (CSS, imagens)
-│   ├── logo-autou.png
-│   └── style.css
+├── LICENSE                # Licença MIT
+├── README.md             # Documentação
+├── static/               # Arquivos estáticos
+│   ├── 270-ring.svg     # Spinner de carregamento
+│   └── style.css        # Estilos customizados
 ├── templates/            # Templates HTML
-│   ├── index.html        # Página inicial
-│   └── resultados.html   # Página de resultados
+│   ├── index.html       # Página inicial
+│   └── resultados.html  # Página de resultados
 └── utils/
-    └── extract.py        # Utilitários para extração de texto
+    └── extract.py       # Utilitários para extração de PDF
 ```
 
+## 🎓 Aprendizados e Desafios
 
+### Desafios Técnicos Enfrentados
 
+1. **Integração de Modelos de IA**: Implementação de modelos pré-treinados da Hugging Face com Flask
+2. **Processamento Assíncrono**: Gerenciamento de operações longas (download e carregamento de modelos) sem travar a interface
+3. **Extração de Texto**: Implementação de extração de texto de PDFs com tratamento de erros
+4. **Interface Responsiva**: Criação de uma UI moderna e funcional em diferentes dispositivos
+5. **Geração de Respostas**: Desenvolvimento de sistema de templates contextuais baseado em categorias
 
-## 📞 Contato
+### Competências Demonstradas
 
-Murilo Rodrigues Lima- [https://www.linkedin.com/in/devmurilolima/](https://www.linkedin.com/in/devmurilolima/) - murilo.rl.dev@gmail.com
+- ✅ Desenvolvimento Full-Stack (Backend + Frontend)
+- ✅ Integração de APIs de Machine Learning
+- ✅ Processamento de Linguagem Natural (NLP)
+- ✅ Design de Interfaces Responsivas
+- ✅ Tratamento de Arquivos e Uploads
+- ✅ Gerenciamento de Estado e Persistência (localStorage)
+- ✅ Arquitetura de Aplicações Web
 
-Link do Projeto: [https://github.com/MuriloROL/Desafio-AutoU](https://github.com/MuriloROL/Desafio-AutoU)
+## 🔧 Detalhes Técnicos
 
+### Modelo de Classificação
 
-## 🤖 Modelo
+O projeto utiliza o modelo **joeddav/xlm-roberta-large-xnli**, um modelo multilíngue baseado em XLM-RoBERTa, otimizado para classificação zero-shot. Este modelo é especialmente eficaz para português brasileiro.
 
-- Modelo padrão: `joeddav/xlm-roberta-large-xnli` (multilíngue, bom para PT-BR).
+### Arquitetura
 
-Na primeira execução, o modelo será baixado automaticamente (pode demorar).
+- **Backend**: Flask com padrão de factory (`create_app()`)
+- **Frontend**: HTML5 com Tailwind CSS e JavaScript vanilla
+- **Processamento**: Pipeline do Transformers para classificação zero-shot
+- **Armazenamento**: LocalStorage para preferências de tema
 
-## 📝 Notas Técnicas
+### Segurança
 
-- **Extração de PDF**: Utiliza `pypdf` para extração de texto. PDFs que são apenas imagem não terão o texto detectado.
-- **Segurança**: 
-  - Em desenvolvimento, usa `dev-secret` como chave secreta.
-- **Performance**:
-  - A primeira classificação pode demorar enquanto o modelo é carregado.
+- Validação de tipos de arquivo permitidos
+- Limite de tamanho de upload configurável
+- Sanitização de nomes de arquivo
+- Tratamento de erros de encoding
 
+## 📝 Notas Importantes
+
+- **Primeira Execução**: O modelo será baixado automaticamente na primeira classificação (pode demorar alguns minutos)
+- **PDFs**: Apenas PDFs com texto extraível são suportados (PDFs apenas com imagens não funcionarão)
+- **Performance**: A primeira classificação é mais lenta devido ao carregamento do modelo
+
+## 📄 Licença
+
+Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
+
+## 👨‍💻 Autor
+
+**Murilo Rodrigues Lima**
+
+- LinkedIn: [@devmurilolima](https://www.linkedin.com/in/devmurilolima/)
+- Email: murilo.rl.dev@gmail.com
+- GitHub: [@MuriloROL](https://github.com/MuriloROL)
+
+## 🔗 Links
+
+- [Repositório no GitHub](https://github.com/MuriloROL/Desafio-AutoU)
+- [Documentação do Hugging Face Transformers](https://huggingface.co/docs/transformers/)
+- [Documentação do Flask](https://flask.palletsprojects.com/)
+
+---
+
+⭐ Se este projeto foi útil para você, considere dar uma estrela no repositório!
