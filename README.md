@@ -80,7 +80,7 @@ Este projeto foi desenvolvido como uma solução prática para organização e g
 
 1. **Clone o repositório**:
    ```bash
-   git clone https://github.com/MuriloROL/Desafio-AutoU.git
+   git clone https://github.com/MuriloROL/ClassificadorDeEmails
    cd Desafio-AutoU
    ```
 
@@ -129,7 +129,7 @@ python app.py
 ## 📦 Estrutura do Projeto
 
 ```
-Desafio-AutoU/
+ClassificadorDeEmail/
 ├── app.py                 # Aplicação Flask principal
 ├── requirements.txt       # Dependências do projeto
 ├── LICENSE                # Licença MIT
