@@ -1,17 +1,20 @@
 import os
-from typing import List, Tuple, Optional
+import re
+from typing import List, Optional
 
 from flask import Flask, render_template, request, redirect, url_for, flash
 from werkzeug.utils import secure_filename
 
-# NLP imports
-from transformers import pipeline, AutoTokenizer
-import re
-import nltk
-from nltk.corpus import stopwords
+# Carrega .env em desenvolvimento (na Vercel as envs vêm do painel)
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except Exception:
+    pass
 
 # Local utils
 from utils.extract import extract_text_from_pdf
+from utils.classifier import classify_email, ClassifierError
 
 ALLOWED_EXTENSIONS = {"txt", "pdf"}
 # Tamanho máximo padrão para upload em KB (configurável via env MAX_UPLOAD_KB)
@@ -59,55 +62,6 @@ def allowed_file(filename: str) -> bool:
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
-classifier = None
-
-
-def get_classifier():
-    global classifier
-    if classifier is None:
-        # Multilingual NLI model suitable for Portuguese
-        model_name = os.getenv("HF_MODEL", "joeddav/xlm-roberta-large-xnli")
-        # Force slow tokenizer to avoid protobuf dependency for fast tokenizers
-        tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=False)
-        classifier = pipeline(
-            "zero-shot-classification",
-            model=model_name,
-            tokenizer=tokenizer,
-        )
-    return classifier
-
-
-def classify_text(text: str) -> Tuple[str, List[Tuple[str, float]]]:
-    clf = get_classifier()
-    labels = get_categories()
-    result = clf(text, candidate_labels=labels, hypothesis_template="Este email é sobre {}.")
-    # result: {labels: [...], scores: [...]} sorted by score desc
-    top_label = result["labels"][0]
-    pairs = list(zip(result["labels"], result["scores"]))
-    return top_label, pairs
-
-
-# Ensure NLTK stopwords are available
-try:
-    _ = stopwords.words("portuguese")
-except LookupError:
-    try:
-        nltk.download("stopwords")
-    except Exception:
-        pass
-
-
-def preprocess_text(text: str) -> str:
-    """Basic cleaning: lowercase, remove punctuation, Portuguese stopwords."""
-    try:
-        sw = set(stopwords.words("portuguese"))
-    except Exception:
-        sw = set()
-    text = re.sub(r"[^\w\s]", "", text.lower())
-    tokens = [w for w in text.split() if w and w not in sw]
-    return " ".join(tokens)
-
-
 # Regras simples para mensagens triviais
 def is_trivial_message(text: str) -> bool:
     """Retorna True se o texto tiver apenas uma palavra ou for composto apenas por números.
@@ -146,19 +100,6 @@ def _get_file_size_bytes(file) -> int:
             return int(size)
         except Exception:
             return 0
-def classify_productivity(text: str) -> Tuple[str, List[Tuple[str, float]]]:
-    """Classify into Produtivo vs Improdutivo using zero-shot with PT hypothesis."""
-    clf = get_classifier()
-    cleaned = preprocess_text(text)
-    labels = ["Produtivo", "Improdutivo"]
-    result = clf(
-        cleaned[:2000],
-        candidate_labels=labels,
-        hypothesis_template="Este email é {}.",
-    )
-    top_label = result["labels"][0]
-    pairs = list(zip(result["labels"], result["scores"]))
-    return top_label, pairs
 
 
 def generate_response_for_category(text: str, category: str) -> str:
@@ -313,7 +254,7 @@ def read_uploaded_text() -> Optional[str]:
 
 
 def create_app():
-    app = Flask(__name__)
+    app = Flask(__name__, static_folder="public", static_url_path="")
     app.secret_key = os.getenv("FLASK_SECRET_KEY", "dev-secret")
 
     @app.route("/")
@@ -336,16 +277,23 @@ def create_app():
             prod_ranking = [("Improdutivo", 1.0), ("Produtivo", 0.0)]
             is_spam = True
         else:
-            categoria, ranking = classify_text(text)
+            try:
+                result = classify_email(text, get_categories())
+            except ClassifierError as exc:
+                flash(f"Não foi possível classificar o email: {exc}")
+                return redirect(url_for("index"))
+            categoria = result["categoria"]
+            ranking = result["ranking"]
             resposta = generate_response_for_category(text, categoria)
-            # Determinar produtividade a partir da categoria (fallback para modelo se desconhecida)
+            # Determinar produtividade a partir da categoria (fallback para a LLM se desconhecida)
             cat_key = (categoria or "").strip().lower()
             mapped = CATEGORY_TO_PRODUCTIVITY.get(cat_key)
             if mapped:
                 prod_label = mapped
                 prod_ranking = [("Produtivo", 1.0), ("Improdutivo", 0.0)] if mapped == "Produtivo" else [("Improdutivo", 1.0), ("Produtivo", 0.0)]
             else:
-                prod_label, prod_ranking = classify_productivity(text)
+                prod_label = result["produtividade"]
+                prod_ranking = [("Produtivo", 1.0), ("Improdutivo", 0.0)] if prod_label == "Produtivo" else [("Improdutivo", 1.0), ("Produtivo", 0.0)]
             is_spam = (cat_key == "spam")
         return render_template(
             "resultados.html",
@@ -388,7 +336,12 @@ def create_app():
             prod_label = "Improdutivo"
             prod_ranking = [("Improdutivo", 1.0), ("Produtivo", 0.0)]
         else:
-            categoria, ranking = classify_text(text)
+            try:
+                result = classify_email(text, get_categories())
+            except ClassifierError as exc:
+                return {"error": f"Falha na classificação: {exc}"}, 502
+            categoria = result["categoria"]
+            ranking = result["ranking"]
             resposta = generate_response_for_category(text, categoria)
             cat_key = (categoria or "").strip().lower()
             mapped = CATEGORY_TO_PRODUCTIVITY.get(cat_key)
@@ -396,7 +349,8 @@ def create_app():
                 prod_label = mapped
                 prod_ranking = [("Produtivo", 1.0), ("Improdutivo", 0.0)] if mapped == "Produtivo" else [("Improdutivo", 1.0), ("Produtivo", 0.0)]
             else:
-                prod_label, prod_ranking = classify_productivity(text)
+                prod_label = result["produtividade"]
+                prod_ranking = [("Produtivo", 1.0), ("Improdutivo", 0.0)] if prod_label == "Produtivo" else [("Improdutivo", 1.0), ("Produtivo", 0.0)]
         return {
             "categoria": categoria,
             "resposta": resposta,
@@ -408,8 +362,11 @@ def create_app():
     return app
 
 
+# Instância em nível de módulo — a Vercel detecta este `app` como WSGI app.
+app = create_app()
+
+
 if __name__ == "__main__":
     port = int(os.getenv("PORT", 5000))
     host = os.getenv("HOST", "0.0.0.0")
-    app = create_app()
     app.run(host=host, port=port, debug=True)
